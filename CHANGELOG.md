@@ -6,6 +6,16 @@ that F-Droid shows live in `fastlane/metadata/android/en-US/changelogs/`.
 
 ## [Unreleased]
 
+## [1.8] - 2026-12-02
+
+### Changed
+- Bump AGP 9.5.3, Compose BOM 2026.11.01, Gradle 9.9.2 and Kotlin 2.5.0 with the compose plugin; compile against API 37.1 because foundation-layout 1.13 requires it (targetSdk stays 36)
+- setup-java 6.3.0 from the oss-kit Android template
+- Store screenshot 01 shows the current case with all ten instruments; the old one said 8 in a subtitle the app no longer has
+- Add logo, title and badge to the README top and a social preview card
+- Shared Android workflows and tools/validate.sh from oss-kit, and a CHANGELOG.md backfilled from the tags
+- Fleet base from oss-kit: dependabot generated from the repo's kinds, runtime versions in pin files that CI reads, and what else the fleet now requires here (licence, check script, Info.plist as version source)
+
 ## [1.7] - 2026-11-22
 
 ### Changed
