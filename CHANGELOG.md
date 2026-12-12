@@ -6,6 +6,13 @@ that F-Droid shows live in `fastlane/metadata/android/en-US/changelogs/`.
 
 ## [Unreleased]
 
+## [1.9] - 2026-12-12
+
+### Changed
+- Clamp stored tempo, beats per bar and concert pitch on load: a damaged preference of zero would have reached the audio code, which divides by it
+- Bump the gradle group with 2 updates (#17)
+- Security scan uploads SARIF only on public repos: code scanning is not available to a private one, which failed tusche's run (from oss-kit)
+
 ## [1.8] - 2026-12-02
 
 ### Changed
