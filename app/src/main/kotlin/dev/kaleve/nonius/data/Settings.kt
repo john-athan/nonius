@@ -29,11 +29,23 @@ private const val FILE = "nonius"
 private fun store(): SharedPreferences =
     LocalContext.current.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-/** A setting that reads like state and writes itself a moment after it settles. */
+/**
+ * A setting that reads like state and writes itself a moment after it settles.
+ * [range] clamps what was stored: a tempo of zero or a pitch of a few hertz from
+ * a damaged file would otherwise reach the audio code, which divides by it.
+ */
 @Composable
-fun rememberSetting(key: String, default: Float): MutableFloatState {
+fun rememberSetting(
+    key: String,
+    default: Float,
+    range: ClosedFloatingPointRange<Float>? = null,
+): MutableFloatState {
     val store = store()
-    val state = remember(key) { mutableFloatStateOf(store.getFloat(key, default)) }
+    val state = remember(key) {
+        val stored = store.getFloat(key, default)
+        val clean = if (stored.isNaN()) default else stored
+        mutableFloatStateOf(if (range != null) clean.coerceIn(range) else clean)
+    }
     LaunchedEffect(key) {
         snapshotFlow { state.value }.drop(1).collectLatest {
             delay(250)  // a drag settles once, rather than writing sixty times

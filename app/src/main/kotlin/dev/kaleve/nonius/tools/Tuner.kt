@@ -54,7 +54,7 @@ private const val CENTS_RANGE = 50f
 fun TunerScreen(onBack: () -> Unit) {
     val microphone = rememberMicrophone()
     val frame = rememberAudioFrame(microphone.granted)
-    var concert by rememberSetting("tuner.a4", DEFAULT_A4_HZ)
+    var concert by rememberSetting("tuner.a4", DEFAULT_A4_HZ, A4_RANGE)
     var setting by rememberSaveable { mutableStateOf(false) }
     var heard by remember { mutableStateOf<Note?>(null) }
 

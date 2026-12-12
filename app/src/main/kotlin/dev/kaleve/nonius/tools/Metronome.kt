@@ -161,8 +161,8 @@ private fun rememberMetronomeBeat(playing: Boolean, bpm: Float, beatsPerBar: Int
 
 @Composable
 fun MetronomeScreen(onBack: () -> Unit) {
-    var bpm by rememberSetting("metronome.bpm", DEFAULT_BPM)
-    var beatsPerBarF by rememberSetting("metronome.beatsPerBar", DEFAULT_BEATS_PER_BAR)
+    var bpm by rememberSetting("metronome.bpm", DEFAULT_BPM, BPM_RANGE)
+    var beatsPerBarF by rememberSetting("metronome.beatsPerBar", DEFAULT_BEATS_PER_BAR, BEATS_PER_BAR_RANGE)
     val beatsPerBar = beatsPerBarF.roundTo(1f).toInt().coerceIn(1, 12)
     var playing by remember { mutableStateOf(false) }
     var setting by rememberSaveable { mutableStateOf(false) }
