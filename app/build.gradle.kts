@@ -15,8 +15,8 @@ android {
         // the data extraction rules, which keep the calibrations out of backups.
         minSdk        = 31
         targetSdk     = 36
-        versionCode   = 12
-        versionName   = "1.10"
+        versionCode   = 13
+        versionName   = "1.11"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

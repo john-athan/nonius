@@ -6,6 +6,13 @@ that F-Droid shows live in `fastlane/metadata/android/en-US/changelogs/`.
 
 ## [Unreleased]
 
+## [1.11] - 2026-12-24
+
+### Changed
+- Record the sound level to a CSV file you choose, one row a second with average and maximum; the sound itself is never stored
+- Run on Android 12 and newer instead of only Android 16: nothing in the app needed the newer system
+- Release workflow comment from oss-kit: v1 signing buys nothing on Android 9 and later
+
 ## [1.10] - 2026-12-24
 
 ### Changed
