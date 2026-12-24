@@ -48,9 +48,16 @@ fun SoundScreen(onBack: () -> Unit) {
     var trace by remember { mutableStateOf(FloatArray(0)) }
     LaunchedEffect(Unit) { hold.reset(System.currentTimeMillis()) }
 
-    val level = frame?.let {
-        val aWeighted = rms(FloatArray(it.samples.size) { i -> filter.process(it.samples[i]) })
-        soundPressureLevel(if (weighted) aWeighted else rms(it.samples), offset)
+    // The filter carries state from sample to sample, so each frame goes through
+    // it once, not again on every recomposition a calibration drag causes.
+    val loudness = remember(frame) {
+        frame?.let {
+            val aWeighted = rms(FloatArray(it.samples.size) { i -> filter.process(it.samples[i]) })
+            aWeighted to rms(it.samples)
+        }
+    }
+    val level = loudness?.let { (aWeighted, flat) ->
+        soundPressureLevel(if (weighted) aWeighted else flat, offset)
     }
     LaunchedEffect(frame) {
         val reading = level ?: return@LaunchedEffect
