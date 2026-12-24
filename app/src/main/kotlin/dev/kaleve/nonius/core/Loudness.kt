@@ -112,10 +112,12 @@ class AWeighting(sampleRate: Int) {
  * Peak and minimum across a run of readings, reset together. The minimum
  * ignores the first half second after a reset: a filter that has just started
  * or just been reset has not settled, and would otherwise pin the minimum at
- * whatever low, meaningless value comes out before it does.
+ * whatever low, meaningless value comes out before it does. The same goes for a
+ * pause in the readings, because the microphone was closed and opened again.
  */
 class HoldTracker {
     private var since = 0L
+    private var last = 0L
     var peak: Float = 0f
         private set
     var minimum: Float = Float.NaN
@@ -123,11 +125,14 @@ class HoldTracker {
 
     fun reset(atMillis: Long) {
         since = atMillis
+        last = atMillis
         peak = 0f
         minimum = Float.NaN
     }
 
     fun update(value: Float, atMillis: Long) {
+        if (atMillis - last > PAUSE_MS) since = atMillis
+        last = atMillis
         peak = max(peak, value)
         if (atMillis - since >= SETTLE_MS) {
             minimum = if (minimum.isNaN()) value else min(minimum, value)
@@ -136,5 +141,6 @@ class HoldTracker {
 
     private companion object {
         const val SETTLE_MS = 500L
+        const val PAUSE_MS = 500L
     }
 }

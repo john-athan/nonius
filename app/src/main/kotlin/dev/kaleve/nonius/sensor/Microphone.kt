@@ -29,9 +29,10 @@ const val FRAME_SIZE = 2048
 /**
  * [samples] runs from -1 to 1. [unprocessed] says whether the device handed over
  * the raw microphone or the one the voice pipeline has already compressed and
- * gated, which decides whether a level reading means anything.
+ * gated, which decides whether a level reading means anything. [atMillis] is the
+ * wall clock at the moment of capture, so a slow reader does not shift the times.
  */
-class AudioFrame(val samples: FloatArray, val unprocessed: Boolean)
+class AudioFrame(val samples: FloatArray, val unprocessed: Boolean, val atMillis: Long)
 
 /**
  * Frames of microphone audio, about twenty a second.
@@ -86,7 +87,7 @@ fun Context.audioFrames(sampleRate: Int = SAMPLE_RATE, frame: Int = FRAME_SIZE):
                     if (read <= 0) return@flow
                     filled += read
                 }
-                emit(AudioFrame(buffer.copyOf(), unprocessed))
+                emit(AudioFrame(buffer.copyOf(), unprocessed, System.currentTimeMillis()))
             }
         } finally {
             record.stop()

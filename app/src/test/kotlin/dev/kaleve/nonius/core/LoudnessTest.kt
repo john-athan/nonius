@@ -104,6 +104,19 @@ class LoudnessTest {
         assertEquals(60f, hold.minimum, 0f)
     }
 
+    @Test fun `a pause in the readings settles again`() {
+        val hold = HoldTracker()
+        hold.reset(0L)
+        hold.update(50f, 400L)
+        hold.update(50f, 800L)
+        // Back from another screen: the reopened microphone starts with silence.
+        hold.update(-40f, 9000L)
+        assertEquals(50f, hold.minimum, 0f)
+        hold.update(45f, 9400L)
+        hold.update(45f, 9800L)
+        assertEquals(45f, hold.minimum, 0f)
+    }
+
     @Test fun `peak hold is not held back by the settling window`() {
         val hold = HoldTracker()
         hold.reset(0L)

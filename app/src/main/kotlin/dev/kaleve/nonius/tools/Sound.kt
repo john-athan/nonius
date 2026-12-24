@@ -37,7 +37,8 @@ private const val TRACE_LENGTH = 160
 @Composable
 fun SoundScreen(onBack: () -> Unit) {
     val microphone = rememberMicrophone()
-    val frame = rememberAudioFrame(microphone.granted)
+    val recording = rememberSoundRecording()
+    val frame = rememberAudioFrame(microphone.granted, recording::hear)
     var offset by rememberSetting("sound.offset", DEFAULT_SPL_OFFSET_DB)
     var weighted by rememberSetting("sound.weighted", true)
     var calibrating by rememberSaveable { mutableStateOf(false) }
@@ -66,6 +67,7 @@ fun SoundScreen(onBack: () -> Unit) {
         trace = kept + reading
     }
 
+    val record = rememberRecordAction(recording, weighted, offset)
     val unit = if (weighted) "dB(A)" else "dB(Z)"
     Instrument(
         title = "Sound level",
@@ -73,12 +75,20 @@ fun SoundScreen(onBack: () -> Unit) {
         trailing = frame?.let { if (it.unprocessed) "raw mic" else "processed mic" },
         footnote = when {
             !microphone.granted -> null
+            recording.problem != null -> recording.problem
             frame == null -> "opening the microphone"
+            recording.running ->
+                "Recording levels, ${clock(recording.seconds)} so far. Keep this screen open: " +
+                    "the microphone stops when you leave it."
             frame.unprocessed -> "Set the offset against a meter you trust, at 1 kHz or with broadband noise."
             else -> "This device applies gain control, so the reading drifts under it."
         },
         actions = {
-            if (microphone.granted) {
+            if (recording.running) {
+                // Weighting and offset are fixed for the length of a file, so
+                // the controls that change them are away until it is closed.
+                Action("Stop recording", latched = true) { recording.stop() }
+            } else if (microphone.granted) {
                 // A held peak from one weighting next to a live reading in the
                 // other would compare two different scales, so a switch starts
                 // the holds and the trace over.
@@ -88,9 +98,13 @@ fun SoundScreen(onBack: () -> Unit) {
                     trace = FloatArray(0)
                 }
                 Action("Calibrate", latched = calibrating) { calibrating = !calibrating }
-                Action("Reset hold") {
+                Action("Reset") {
                     hold.reset(System.currentTimeMillis())
                     trace = FloatArray(0)
+                }
+                Action("Record") {
+                    calibrating = false
+                    record()
                 }
             } else {
                 Action("Allow microphone") { microphone.ask() }
@@ -99,8 +113,9 @@ fun SoundScreen(onBack: () -> Unit) {
     ) {
         if (!microphone.granted) {
             Body(
-                "A sound level meter has to listen. Nothing is recorded, kept or sent: " +
-                    "each frame is turned into one number and thrown away."
+                "A sound level meter has to listen. The sound itself is never recorded, kept or " +
+                    "sent: each frame is turned into one number and thrown away. The numbers " +
+                    "are kept only if you tap Record, in a file you choose."
             )
             return@Instrument
         }
@@ -138,3 +153,7 @@ fun SoundScreen(onBack: () -> Unit) {
         }
     }
 }
+
+/** Hours, minutes and seconds, the way a tape counter reads. */
+private fun clock(seconds: Int): String =
+    String.format(Locale.US, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
