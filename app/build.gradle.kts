@@ -10,9 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "dev.kaleve.nonius"
-        // One supported release, the current one. Every API in here is stable on
-        // Android 16, so there are no version guards anywhere in the source.
-        minSdk        = 36
+        // Android 12. Every API in here exists there, so there are no version
+        // guards anywhere in the source, and it is the first release that honours
+        // the data extraction rules, which keep the calibrations out of backups.
+        minSdk        = 31
         targetSdk     = 36
         versionCode   = 12
         versionName   = "1.10"
