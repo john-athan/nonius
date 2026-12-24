@@ -2,6 +2,7 @@ package dev.kaleve.nonius.tools
 
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.view.Surface
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kaleve.nonius.core.headingOnScreen
 import dev.kaleve.nonius.data.rememberSetting
 import dev.kaleve.nonius.sensor.rememberReading
 import dev.kaleve.nonius.ui.Action
@@ -63,7 +66,11 @@ fun CompassScreen(onBack: () -> Unit) {
     var trueNorth by rememberSetting("compass.true", false)
     var settingDeclination by rememberSaveable { mutableStateOf(false) }
 
-    val heading = rotation?.let { headingOf(it.values) }
+    // The sensor answers for the device's natural top edge, which is not the top
+    // of the screen once the window has turned. Read on every reading, since a
+    // flip from one landscape to the other changes no configuration.
+    val turns = LocalView.current.display?.rotation ?: Surface.ROTATION_0
+    val heading = rotation?.let { headingOnScreen(headingOf(it.values), turns) }
     val strength = field?.let { sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]) }
 
     // The rose turns the short way round and keeps turning past 360 rather than
@@ -153,7 +160,7 @@ private fun headingOf(vector: FloatArray): Float {
     SensorManager.getRotationMatrixFromVector(matrix, trimmed)
     val orientation = FloatArray(3)
     SensorManager.getOrientation(matrix, orientation)
-    return ((Math.toDegrees(orientation[0].toDouble()).toFloat() % 360f) + 360f) % 360f
+    return Math.toDegrees(orientation[0].toDouble()).toFloat()
 }
 
 @Composable
