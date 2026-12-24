@@ -6,6 +6,14 @@ that F-Droid shows live in `fastlane/metadata/android/en-US/changelogs/`.
 
 ## [Unreleased]
 
+## [1.10] - 2026-12-24
+
+### Changed
+- Run each audio frame through the A-weighting filter once: a recomposition, as during calibration, fed the same frame into the filter again and skewed the reading
+- Correct the compass heading when the screen has turned: in landscape it read 90 degrees off, since the sensor answers for the device's top edge
+- Bump the github-actions group with 2 updates (#18)
+- Bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle group (#19)
+
 ## [1.9] - 2026-12-12
 
 ### Changed
